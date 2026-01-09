@@ -1,0 +1,323 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Embarch.Themes">
+
+    <!-- Local converter used by maximize button visibility -->
+    <local:ResizeModeToVisibilityConverter x:Key="ResizeModeToVisibilityConverter" />
+
+    <!-- Reusable border used inside toolbar popups -->
+    <Style x:Key="ToolbarPopupBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Toolbar.Background}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Separator.Background}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="6" />
+    </Style>
+
+    <!-- Maximize/Restore button style kept for reuse -->
+    <Style x:Key="MaximizeRestoreButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Width" Value="{DynamicResource TitleButtonWidth}"/>
+        <Setter Property="Height" Value="{DynamicResource TitleButtonHeight}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="RootBorder" Background="{TemplateBinding Background}">
+                        <TextBlock x:Name="MaximizeIcon" Text="&#xE922;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Toolbar.Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                            <Setter TargetName="MaximizeIcon" Property="Text" Value="&#xE923;" />
+                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource Button.MouseOver.Background}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <!-- Set the maximize/restore commands based on WindowState. CommandTarget/Parameter use the Window as the target. -->
+        <Setter Property="CommandTarget" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}}" />
+        <Setter Property="CommandParameter" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}}" />
+
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Normal">
+                <Setter Property="Command" Value="{x:Static SystemCommands.MaximizeWindowCommand}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                <Setter Property="Command" Value="{x:Static SystemCommands.RestoreWindowCommand}" />
+            </DataTrigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Button.MouseOver.Background}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Title bar ControlTemplate (for a ContentControl) - this is the reusable title bar piece -->
+    <ControlTemplate x:Key="WindowTitleBarTemplate" TargetType="ContentControl">
+        <!-- Use Transparent background so this element participates in hit-testing -->
+        <!-- Enable window drag on the entire title bar so the logo area is also draggable. Interactive
+             controls inside the title bar are detected and will not start a drag. -->
+        <Grid Height="{DynamicResource CaptionHeight}" Background="Transparent" WindowChrome.IsHitTestVisibleInChrome="True" local:WindowHelper.EnableWindowDrag="True" Margin="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Icon: replaced with styled text 'EmbArch' -->
+            <Border Grid.Column="0" Margin="{DynamicResource TitleIconMargin}" Background="Transparent" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False">
+                <TextBlock Margin="0,0,0,0" FontFamily="{StaticResource App.FontFamily.SemiBoldItalic}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False">
+                    <Run Text="Emb" Foreground="{DynamicResource Brand.Emb}"/>
+                    <Run Text="Arch" Foreground="{DynamicResource Brand.Arch}"/>
+                </TextBlock>
+            </Border>
+
+            <!-- Middle: drag grip (left) + toolbar buttons (right) -->
+            <!-- Enable window drag on this larger area so clicking empty space in the title bar
+                 (e.g. before/after the toolbar toggles) will move the window. Interactive
+                 controls inside are detected and will not start a drag. -->
+            <Grid Grid.Column="1" VerticalAlignment="Center" local:WindowHelper.EnableWindowDrag="True" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>   <!-- drag grip (fixed) -->
+                    <ColumnDefinition Width="Auto"/> <!-- interactive toolbar (sized to content) -->
+                    <ColumnDefinition Width="*"/> <!-- spacer to push toolbar left and keep grip separate -->
+                </Grid.ColumnDefinitions>
+
+                <!-- Small Border drag grip: enable window drag so user can move window by dragging this area -->
+                <Border Grid.Column="0" Width="48" MinWidth="48" Background="Transparent" Panel.ZIndex="1" HorizontalAlignment="Left"/>
+
+                <!-- Interactive toolbar area -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0,0,0" Panel.ZIndex="2" Background="Transparent" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <!-- File toggle + popup -->
+                    <ToggleButton x:Name="FileToggle" Style="{StaticResource ToolbarToggleButtonStyle}" Content="File" Width="{DynamicResource MenuToggleWidth}" Height="{DynamicResource TitleButtonHeight}" WindowChrome.IsHitTestVisibleInChrome="True" local:ToolbarToggleHoverBehavior.EnableHover="True"/>
+                    <Popup Placement="Bottom" PlacementTarget="{Binding ElementName=FileToggle}" IsOpen="{Binding IsChecked, ElementName=FileToggle, Mode=TwoWay}" StaysOpen="False">
+                        <Border Style="{StaticResource ToolbarPopupBorderStyle}">
+                            <StackPanel>
+                                <Button Content="Open Workspace..." Command="{Binding DataContext.WorkspaceViewModel.OpenWorkspaceCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource ToolbarButtonStyle}"/>
+                                <Button Content="Save Workspace" Command="{Binding DataContext.WorkspaceViewModel.SaveWorkspaceCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource ToolbarButtonStyle}"/>
+                                <Button Content="Refresh Workspace" Command="{Binding DataContext.WorkspaceViewModel.RefreshWorkspaceCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource ToolbarButtonStyle}"/>
+                                <Separator Margin="0,6"/>
+                                <Button Content="Close Workspace" Command="{Binding DataContext.WorkspaceViewModel.CloseWorkspaceCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource ToolbarButtonStyle}"/>
+                                <Separator Margin="0,6"/>
+                                <Button Content="Exit" Command="{x:Static SystemCommands.CloseWindowCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource ToolbarButtonStyle}"/>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+
+                    <!-- Graph toggle + popup -->
+                    <ToggleButton x:Name="GraphToggle" Style="{StaticResource ToolbarToggleButtonStyle}" Content="Graph" Width="{DynamicResource GraphToggleWidth}" Height="{DynamicResource TitleButtonHeight}" Margin="6,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True" local:ToolbarToggleHoverBehavior.EnableHover="True"/>
+                    <Popup Placement="Bottom" PlacementTarget="{Binding ElementName=GraphToggle}" IsOpen="{Binding IsChecked, ElementName=GraphToggle, Mode=TwoWay}" StaysOpen="False">
+                        <Border Style="{StaticResource ToolbarPopupBorderStyle}">
+                            <StackPanel>
+                                <Button Content="New Graph..." Command="{Binding DataContext.GraphViewModel.AddGraphCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource ToolbarButtonStyle}"/>
+                                <Button Content="Remove Graph" Command="{Binding DataContext.GraphViewModel.RemoveSelectedGraphCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource ToolbarButtonStyle}"/>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+
+                    <!-- View toggle + popup -->
+                    <ToggleButton x:Name="ViewToggle" Style="{StaticResource ToolbarToggleButtonStyle}" Content="View" Width="{DynamicResource ViewToggleWidth}" Height="{DynamicResource TitleButtonHeight}" Margin="6,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True" local:ToolbarToggleHoverBehavior.EnableHover="True"/>
+                    <Popup Placement="Bottom" PlacementTarget="{Binding ElementName=ViewToggle}" IsOpen="{Binding IsChecked, ElementName=ViewToggle, Mode=TwoWay}" StaysOpen="False">
+                        <Border Style="{StaticResource ToolbarPopupBorderStyle}">
+                            <StackPanel>
+                                <Button Content="Dark Theme" Command="{x:Static local:ThemeManager.SetDarkThemeCommand}" Style="{StaticResource ToolbarButtonStyle}"/>
+                                <Button Content="Light Theme" Command="{x:Static local:ThemeManager.SetLightThemeCommand}" Style="{StaticResource ToolbarButtonStyle}"/>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+
+                    <!-- Logs toggle + popup -->
+                    <ToggleButton x:Name="LogsToggle" Style="{StaticResource ToolbarToggleButtonStyle}" Content="Logs" Width="{DynamicResource LogsToggleWidth}" Height="{DynamicResource TitleButtonHeight}" Margin="6,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True" local:ToolbarToggleHoverBehavior.EnableHover="True"/>
+                    <Popup Placement="Bottom" PlacementTarget="{Binding ElementName=LogsToggle}" IsOpen="{Binding IsChecked, ElementName=LogsToggle, Mode=TwoWay}" StaysOpen="False">
+                        <Border Style="{StaticResource ToolbarPopupBorderStyle}">
+                            <StackPanel>
+                                <Button Content="View Log File" Command="{Binding DataContext.OpenLogFileCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource ToolbarButtonStyle}"/>
+                                <Button Content="Open Log Folder" Command="{Binding DataContext.OpenLogFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource ToolbarButtonStyle}"/>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+
+                    <!-- Analysis toggle + popup -->
+                    <ToggleButton x:Name="AnalysisToggle" Style="{StaticResource ToolbarToggleButtonStyle}" Content="Analysis" Width="{DynamicResource MenuToggleWidth}" Height="{DynamicResource TitleButtonHeight}" Margin="6,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True" local:ToolbarToggleHoverBehavior.EnableHover="True"/>
+                    <Popup Placement="Bottom" PlacementTarget="{Binding ElementName=AnalysisToggle}" IsOpen="{Binding IsChecked, ElementName=AnalysisToggle, Mode=TwoWay}" StaysOpen="False">
+                        <Border Style="{StaticResource ToolbarPopupBorderStyle}">
+                            <StackPanel>
+                                <Button Content="Create Analysis" Command="{Binding DataContext.AnalysisViewModel.CreateAnalysisCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource ToolbarButtonStyle}" />
+                                <Button Content="Open Analysis..." Command="{Binding DataContext.OpenAnalysisPackageCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource ToolbarButtonStyle}" />
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+
+                    <!-- Help button (disabled) -->
+                    <Button Content="Help" Width="{DynamicResource ViewToggleWidth}" Height="{DynamicResource TitleButtonHeight}" Margin="6,0,0,0" IsEnabled="False" Style="{StaticResource ToolbarButtonStyle}" WindowChrome.IsHitTestVisibleInChrome="True"/>
+                </StackPanel>
+
+                <!-- spacer occupies remaining space to keep layout stable -->
+                <Border Grid.Column="2" Background="Transparent" IsHitTestVisible="False"/>
+            </Grid>
+
+            <!-- Right: window control buttons -->
+            <Grid Grid.Column="2" VerticalAlignment="Stretch" Panel.ZIndex="1000" WindowChrome.IsHitTestVisibleInChrome="False" Background="{x:Null}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Inline Minimize button -->
+                <Button Grid.Column="0"
+                        Width="{DynamicResource TitleButtonWidth}"
+                        Height="{DynamicResource TitleButtonHeight}"
+                        Background="Transparent"
+                        Command="{x:Static local:WindowCommands.MinimizeWindowCommand}"
+                        CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        WindowChrome.IsHitTestVisibleInChrome="True"
+                        IsHitTestVisible="True"
+                        IsEnabled="True">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="RootBorder" Background="{TemplateBinding Background}">
+                                <TextBlock Text="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Toolbar.Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource Button.MouseOver.Background}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <!-- Inline maximize/restore button -->
+                <Button Grid.Column="1"
+                        x:Name="MaximizeRestoreButton"
+                        Width="{DynamicResource TitleButtonWidth}"
+                        Height="{DynamicResource TitleButtonHeight}"
+                        Background="Transparent"
+                        WindowChrome.IsHitTestVisibleInChrome="True"
+                        IsHitTestVisible="True"
+                        IsEnabled="True"
+                        Visibility="{Binding ResizeMode, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ResizeModeToVisibilityConverter}, ConverterParameter=maximize}"
+                        CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        Command="{x:Static local:WindowCommands.MaximizeRestoreWindowCommand}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="RootBorder" Background="{TemplateBinding Background}">
+                                <TextBlock x:Name="MaximizeIcon" Text="&#xE922;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Toolbar.Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                                    <Setter TargetName="MaximizeIcon" Property="Text" Value="&#xE923;" />
+                                </DataTrigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource Button.MouseOver.Background}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <!-- Inline Close button -->
+                <Button Grid.Column="2"
+                        Width="{DynamicResource TitleButtonWidth}"
+                        Height="{DynamicResource TitleButtonHeight}"
+                        Background="Transparent"
+                        Command="{x:Static local:WindowCommands.CloseWindowCommand}"
+                        CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        WindowChrome.IsHitTestVisibleInChrome="True"
+                        IsHitTestVisible="True"
+                        IsEnabled="True">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="RootBorder" Background="{TemplateBinding Background}">
+                                <TextBlock Text="&#xE106;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Toolbar.Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource Button.MouseOver.Background}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Grid>
+    </ControlTemplate>
+
+    <!-- New: Title bar template without the right-side window control buttons (for dialogs) -->
+    <ControlTemplate x:Key="WindowTitleBarNoButtonsTemplate" TargetType="ContentControl">
+        <Grid Height="{DynamicResource CaptionHeight}" Background="Transparent" WindowChrome.IsHitTestVisibleInChrome="False" local:WindowHelper.EnableWindowDrag="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Icon / branding on left -->
+            <Border Grid.Column="0" Margin="{DynamicResource TitleIconMargin}" Background="Transparent" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False">
+                <TextBlock Margin="4,0,0,0" FontFamily="{StaticResource App.FontFamily.SemiBoldItalic}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False">
+                    <Run Text="Emb" Foreground="{DynamicResource Brand.Emb}"/>
+                    <Run Text="Arch" Foreground="{DynamicResource Brand.Arch}"/>
+                </TextBlock>
+            </Border>
+
+            <!-- Middle: drag grip + centered title -->
+            <Grid Grid.Column="1" VerticalAlignment="Center" local:WindowHelper.EnableWindowDrag="True">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="48"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Invisible drag grip area on the left of the middle region -->
+                <Border Grid.Column="0" Width="48" MinWidth="48" Background="Transparent" Panel.ZIndex="1" HorizontalAlignment="Left"/>
+
+                <!-- Centered window title; non-interactive so dragging still works -->
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
+                           FontFamily="{StaticResource App.FontFamily}" 
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource Window.Foreground}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           IsHitTestVisible="False"/>
+
+                <Border Grid.Column="2" Background="Transparent" IsHitTestVisible="False"/>
+            </Grid>
+
+            <!-- Right: keep a single Close button visible for dialogs -->
+            <Grid Grid.Column="2" VerticalAlignment="Center" Background="{x:Null}">
+                <Button Width="{DynamicResource TitleButtonWidth}"
+                        Height="{DynamicResource TitleButtonHeight}"
+                        Background="Transparent"
+                        Command="{x:Static local:WindowCommands.CloseWindowCommand}"
+                        CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        WindowChrome.IsHitTestVisibleInChrome="True"
+                        IsHitTestVisible="True"
+                        IsEnabled="True"
+                        HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="RootBorder" Background="{TemplateBinding Background}">
+                                <TextBlock Text="&#xE106;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Toolbar.Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource Button.MouseOver.Background}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Grid>
+    </ControlTemplate>
+
+</ResourceDictionary>
+

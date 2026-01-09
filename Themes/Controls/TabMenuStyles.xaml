@@ -1,0 +1,167 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- TabControl, TabItem, Menu styles moved to controls folder -->
+
+    <!-- TabControl style: make content area background match selected tab header background -->
+    <Style TargetType="TabControl">
+        <Setter Property="Background" Value="{DynamicResource Tab.Static.Background}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <DockPanel>
+                        <!-- Tab headers -->
+                        <TabPanel x:Name="HeaderPanel"
+                                  Panel.ZIndex="1"
+                                  IsItemsHost="True"
+                                  Margin="0,0,0,0"
+                                  Background="Transparent"
+                                  DockPanel.Dock="Top"/>
+
+                        <!-- Content area: use the same brush as selected tab header -->
+                        <Border x:Name="ContentBorder"
+                                Background="{DynamicResource Tab.Selected.Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                Margin="0,0,0,0">
+                            <ContentPresenter x:Name="PART_SelectedContentHost"
+                                              ContentSource="SelectedContent"
+                                              Margin="4"
+                                              HorizontalAlignment="Stretch"
+                                              VerticalAlignment="Stretch"/>
+                        </Border>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Tab Item Style for application-wide use: provide type key for implicit style -->
+    <Style x:Key="{x:Type TabItem}" TargetType="TabItem">
+        <Setter Property="Foreground" Value="{DynamicResource Window.Foreground}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border Name="Border" 
+                            Background="{DynamicResource Tab.Static.Background}"
+                            BorderBrush="{DynamicResource Tab.Static.Border}"
+                            BorderThickness="0,0,1,1"
+                            Padding="12,8">
+                        <ContentPresenter ContentSource="Header"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource Tab.Selected.Background}"/>
+                            <Setter TargetName="Border" Property="BorderThickness" Value="1,1,1,0"/>
+                            <Setter TargetName="Border" Property="Margin" Value="0,0,0,-1"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Tab.Selected.Foreground}"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource Tab.MouseOver.Background}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Also expose a named resource in case controls reference 'TabItemStyle' explicitly -->
+    <!-- Rename the original alias to avoid conflicting key types; keep it for TabItem usage under a different name -->
+    <Style x:Key="TabItemControlStyle" TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}" />
+
+    <!-- Provide a ListBoxItem style with the same visual appearance as the TabItem style so it can be used
+         as an ItemContainerStyle for horizontal ListBox tabs (e.g. bottom tab bar). This prevents the
+         runtime error when a TabItem style is applied to a ListBoxItem. -->
+    <Style x:Key="TabItemStyle" TargetType="ListBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource Window.Foreground}"/>
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border Name="Border" 
+                            Background="{DynamicResource Tab.Static.Background}"
+                            BorderBrush="{DynamicResource Tab.Static.Border}"
+                            BorderThickness="0,0,1,1"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource Tab.Selected.Background}"/>
+                            <Setter TargetName="Border" Property="BorderThickness" Value="1,1,1,0"/>
+                            <Setter TargetName="Border" Property="Margin" Value="0,0,0,-1"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Tab.Selected.Foreground}"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource Tab.MouseOver.Background}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Menu Style -->
+    <Style TargetType="Menu">
+        <Setter Property="Background" Value="{DynamicResource Toolbar.Background}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Toolbar.Foreground}"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+
+    <Style TargetType="MenuItem">
+        <Setter Property="Background" Value="{DynamicResource Toolbar.Background}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Toolbar.Foreground}"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="Padding" Value="8,2"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderThickness="0"
+                            Padding="{TemplateBinding Padding}">
+                        <Grid>
+                            <ContentPresenter ContentSource="Header"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Left"/>
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   Placement="Bottom"
+                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border Background="{DynamicResource Toolbar.Background}"
+                                        BorderBrush="{DynamicResource Separator.Background}"
+                                        BorderThickness="1"
+                                        Padding="2">
+                                    <ScrollViewer Style="{DynamicResource {ComponentResourceKey TypeInTargetAssembly={x:Type FrameworkElement}, ResourceId=MenuScrollViewer}}">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource Button.MouseOver.Background}"/>
+                        </Trigger>
+                        <Trigger Property="IsSubmenuOpen" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource Button.MouseOver.Background}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

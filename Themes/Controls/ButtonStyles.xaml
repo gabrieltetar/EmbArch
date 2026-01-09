@@ -1,0 +1,174 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Button and toolbar button styles moved from CommonStyles -->
+
+    <!-- Shared base for toolbar buttons (ButtonBase so ToggleButton can base on it) -->
+    <Style x:Key="ToolbarButtonBaseStyle" TargetType="ButtonBase">
+        <Setter Property="Background" Value="{DynamicResource Button.Static.Background}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Button.Static.Foreground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Button.Static.Border}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- Primary / Secondary Button Styles -->
+    <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ToolbarButtonBaseStyle}">
+        <Setter Property="Background" Value="{DynamicResource PrimaryButton.Background}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryButton.Foreground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryButton.Background}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="3"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PrimaryButton.MouseOver.Background}"/>
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryButton.MouseOver.Foreground}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PrimaryButton.Pressed.Background}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.6"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ToolbarButtonBaseStyle}">
+        <Setter Property="Background" Value="{DynamicResource Button.Static.Background}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Button.Static.Foreground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Button.Static.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <!-- subtle rounded hover rectangle behind the content -->
+                        <Border x:Name="HoverRect" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="0" Opacity="0" Margin="2" IsHitTestVisible="False" />
+
+                        <Border Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="HoverRect" Property="Opacity" Value="1"/>
+                            <Setter TargetName="HoverRect" Property="Background" Value="{DynamicResource TitleBar.Hover.Background}"/>
+                            <Setter TargetName="HoverRect" Property="BorderBrush" Value="{DynamicResource TitleBar.Hover.Border}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Button.MouseOver.Foreground}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="HoverRect" Property="Opacity" Value="1"/>
+                            <Setter TargetName="HoverRect" Property="Background" Value="{DynamicResource Button.Pressed.Background}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Button.Pressed.Foreground}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource Button.Disabled.Foreground}"/>
+                            <Setter Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Toolbar Button Style: alias to SecondaryButtonStyle for toolbar-specific naming -->
+    <Style x:Key="ToolbarButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource Button.Static.Foreground}"/>
+    </Style>
+
+    <!-- Toolbar Toggle Button Style -->
+    <Style x:Key="ToolbarToggleButtonStyle" TargetType="ToggleButton" BasedOn="{StaticResource ToolbarButtonBaseStyle}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid>
+                        <Border x:Name="HoverRect" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="0" Opacity="0" Margin="2" IsHitTestVisible="False" />
+                        <!-- OuterBorder is adjusted when toggle is checked so it visually connects to the popup below -->
+                        <Border x:Name="OuterBorder" Background="Transparent" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <!-- Blend with popup: use toolbar background and remove bottom border so popup border appears continuous -->
+                            <Setter TargetName="HoverRect" Property="Opacity" Value="1"/>
+                            <Setter TargetName="HoverRect" Property="Background" Value="{DynamicResource Toolbar.Background}"/>
+                            <Setter TargetName="HoverRect" Property="BorderBrush" Value="{DynamicResource Separator.Background}"/>
+
+                            <Setter TargetName="OuterBorder" Property="Background" Value="{DynamicResource Toolbar.Background}"/>
+                            <Setter TargetName="OuterBorder" Property="BorderBrush" Value="{DynamicResource Separator.Background}"/>
+                            <Setter TargetName="OuterBorder" Property="BorderThickness" Value="1,1,1,0"/>
+                            <!-- Pull the toggle down 1px so popup border overlaps seamlessly -->
+                            <Setter TargetName="OuterBorder" Property="Margin" Value="0,0,0,-1"/>
+                            <Setter Property="Foreground" Value="{DynamicResource ToggleButton.Checked.Foreground}"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="HoverRect" Property="Opacity" Value="1"/>
+                            <Setter TargetName="HoverRect" Property="Background" Value="{DynamicResource TitleBar.Hover.Background}"/>
+                            <Setter TargetName="HoverRect" Property="BorderBrush" Value="{DynamicResource TitleBar.Hover.Border}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Button.MouseOver.Foreground}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="HoverRect" Property="Opacity" Value="1"/>
+                            <Setter TargetName="HoverRect" Property="Background" Value="{DynamicResource Button.Pressed.Background}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Button.Pressed.Foreground}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Default Button Style (application-wide) -->
+    <Style TargetType="Button" BasedOn="{StaticResource ToolbarButtonBaseStyle}">
+        <Setter Property="Background" Value="{DynamicResource Button.Static.Background}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Button.Static.Foreground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Separator.Background}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}"
+                            CornerRadius="3">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Button.MouseOver.Background}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Button.MouseOver.Foreground}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Button.Pressed.Background}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource Button.Disabled.Foreground}"/>
+                <Setter Property="Opacity" Value="0.5"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

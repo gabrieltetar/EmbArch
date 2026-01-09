@@ -1,0 +1,41 @@
+﻿<Application x:Class="Embarch.Infrastructure.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Tokens and typography -->
+                <ResourceDictionary Source="pack://application:,,,/Themes/Tokens.xaml"/>
+                <ResourceDictionary Source="pack://application:,,,/Themes/Typography.xaml"/>
+
+                <!-- Color tokens (defaults) -->
+                <ResourceDictionary Source="pack://application:,,,/Themes/Colors.xaml"/>
+
+                <!-- Brushes built from color tokens -->
+                <ResourceDictionary Source="pack://application:,,,/Themes/Brushes.xaml"/>
+
+                <!-- Icon resources -->
+                <ResourceDictionary Source="pack://application:,,,/Themes/Icons.xaml"/>
+
+                <!-- Control-level defaults moved to Controls/CommonControlStyles.xaml -->
+                <ResourceDictionary Source="pack://application:,,,/Themes/Controls/CommonControlStyles.xaml"/>
+
+                <!-- Base/core resources: load these after brushes so styles reference brushes -->
+                <ResourceDictionary Source="pack://application:,,,/Themes/CommonStyles.xaml"/>
+                <ResourceDictionary Source="pack://application:,,,/Themes/Controls/ButtonStyles.xaml"/>
+                <ResourceDictionary Source="pack://application:,,,/Themes/Controls/ScrollBarStyles.xaml"/>
+                <!-- Window parts (title bar, buttons) -->
+                <ResourceDictionary Source="pack://application:,,,/Themes/Controls/WindowParts.xaml"/>
+                <!-- Window styles (references WindowParts.xaml) -->
+                <ResourceDictionary Source="pack://application:,,,/Themes/Controls/WindowStyles.xaml"/>
+                <ResourceDictionary Source="pack://application:,,,/Themes/Controls/TabMenuStyles.xaml"/>
+
+                <!-- App icon resources -->
+                <ResourceDictionary Source="pack://application:,,,/Themes/AppIcon.xaml"/>
+
+                <!-- Theme override (loads last so it replaces base color tokens) -->
+                <ResourceDictionary Source="pack://application:,,,/Themes/DarkTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

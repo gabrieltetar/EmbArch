@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Embedded vector icon resource used for Window.Icon -->
+    <DrawingImage x:Key="AppIconImage">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- Gray E (behind) -->
+                <GeometryDrawing Brush="#FF6B6B6B">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <!-- Vertical stem -->
+                            <RectangleGeometry Rect="0,0,36,120" />
+                            <!-- Top bar -->
+                            <RectangleGeometry Rect="36,0,72,24" />
+                            <!-- Middle bar -->
+                            <RectangleGeometry Rect="36,48,60,24" />
+                            <!-- Bottom bar -->
+                            <RectangleGeometry Rect="36,96,72,24" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+
+                <!-- Red A (front) overlapping ~50% over E -->
+                <GeometryDrawing Brush="#FFE74C3C">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <!-- Main triangle for A -->
+                            <PathGeometry Figures="M90,120 L66,0 L142,0 Z"/>
+                            <!-- Crossbar for A -->
+                            <RectangleGeometry Rect="86,64,36,12" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+</ResourceDictionary>

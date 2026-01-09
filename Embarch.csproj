@@ -1,0 +1,50 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\EmbarchIcon.ico</ApplicationIcon>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="CppAst" Version="0.23.1" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.9" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Properties\Settings.Designer.cs">
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Resource Include="Assets\EmbarchIcon.ico" />
+  </ItemGroup>
+
+  <!-- Include IBM Plex Sans font files as WPF Resource files if they exist -->
+  <ItemGroup>
+    <Resource Include="Assets\Fonts\IBMPlexSans-Regular.ttf" Condition="Exists('Assets\Fonts\IBMPlexSans-Regular.ttf')" />
+    <Resource Include="Assets\Fonts\IBMPlexSans-SemiBold.ttf" Condition="Exists('Assets\Fonts\IBMPlexSans-SemiBold.ttf')" />
+    <Resource Include="Assets\Fonts\IBMPlexSans-SemiBoldItalic.ttf" Condition="Exists('Assets\Fonts\IBMPlexSans-SemiBoldItalic.ttf')" />
+  </ItemGroup>
+
+  <!-- Copy native libclang DLLs to output directory for CppAst -->
+  <Target Name="CopyNativeLibs" AfterTargets="Build">
+    <Copy SourceFiles="$(OutputPath)libclang.dll" DestinationFolder="$(OutDir)..\" SkipUnchangedFiles="true" Condition="Exists('$(OutputPath)libclang.dll')" />
+    <Copy SourceFiles="$(OutputPath)libClangSharp.dll" DestinationFolder="$(OutDir)..\" SkipUnchangedFiles="true" Condition="Exists('$(OutputPath)libClangSharp.dll')" />
+  </Target>
+
+</Project>

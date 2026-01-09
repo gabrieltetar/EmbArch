@@ -1,0 +1,27 @@
+<UserControl x:Class="Embarch.Features.Analysis.Views.AnalysisPackageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="400" d:DesignWidth="600">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="5" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <ListView Grid.Column="0" ItemsSource="{Binding Functions}" SelectedItem="{Binding SelectedFunction}" DisplayMemberPath="Name"/>
+
+        <GridSplitter Grid.Column="1" Width="5" ShowsPreview="True"/>
+
+        <StackPanel Grid.Column="2" Margin="8">
+            <TextBlock Text="Function Content" FontWeight="Bold"/>
+            <TextBlock Text="Warning: " Foreground="OrangeRed" Visibility="{Binding SelectedFunctionWarning, Converter={StaticResource StringToVisibilityConverter}}"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <TextBlock TextWrapping="Wrap" Text="{Binding SelectedFunctionContent}" FontFamily="Consolas"/>
+            </ScrollViewer>
+        </StackPanel>
+    </Grid>
+</UserControl>

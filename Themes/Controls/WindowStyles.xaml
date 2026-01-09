@@ -1,0 +1,92 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Embarch.Themes"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Themes/Controls/WindowParts.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Window Style moved to Controls folder. The title bar and buttons have been moved into WindowParts.xaml for reuse. -->
+    <Style TargetType="Window">
+        <Setter Property="Background" Value="{DynamicResource Window.Background}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Window.Foreground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Tab.Selected.Background}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="WindowChrome.WindowChrome">
+            <Setter.Value>
+                <!-- Use system metrics for caption height and resize thickness so custom chrome matches OS sizing across DPIs/monitors -->
+                <WindowChrome CaptionHeight="{x:Static SystemParameters.CaptionHeight}"
+                              ResizeBorderThickness="{x:Static SystemParameters.WindowResizeBorderThickness}"
+                              GlassFrameThickness="0"
+                              CornerRadius="0"
+                              UseAeroCaptionButtons="False"/>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Window">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Title bar: use a ContentControl so the title bar template from WindowParts.xaml can be reused -->
+                            <ContentControl Grid.Row="0" Template="{StaticResource WindowTitleBarTemplate}" WindowChrome.IsHitTestVisibleInChrome="False" Margin="0" VerticalAlignment="Top"/>
+
+                            <!-- Content area -->
+                            <AdornerDecorator Grid.Row="1" Margin="0">
+                                <ContentPresenter Margin="0"/>
+                            </AdornerDecorator>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="WindowState" Value="Maximized">
+                            <!-- When maximized remove the outer border so the chrome fills the work area exactly -->
+                            <Setter Property="BorderThickness" Value="0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- New dialog Window style that uses the no-buttons title bar template. BasedOn the implicit Window style so it inherits brushes and other setters. -->
+    <Style x:Key="DialogWindowStyle" TargetType="Window" BasedOn="{StaticResource {x:Type Window}}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Window">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Use the no-buttons title bar template for dialogs -->
+                            <ContentControl Grid.Row="0" Template="{StaticResource WindowTitleBarNoButtonsTemplate}" WindowChrome.IsHitTestVisibleInChrome="False" />
+
+                            <AdornerDecorator Grid.Row="1">
+                                <ContentPresenter/>
+                            </AdornerDecorator>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="WindowState" Value="Maximized">
+                            <!-- When maximized remove the outer border so the chrome fills the work area exactly -->
+                            <Setter Property="BorderThickness" Value="0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

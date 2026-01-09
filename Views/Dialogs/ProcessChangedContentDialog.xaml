@@ -1,0 +1,23 @@
+<Window x:Class="Embarch.Views.Dialogs.ProcessChangedContentDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Process Changed Content" 
+        Height="180" 
+        Width="400" 
+        WindowStartupLocation="CenterOwner" 
+        ResizeMode="NoResize"
+        Background="{DynamicResource Window.Background}"
+        Foreground="{DynamicResource Window.Foreground}">
+    <Grid Margin="16">
+        <TextBlock Text="Workspace content has changed. Do you want to process the changes?" 
+                   TextWrapping="Wrap" 
+                   VerticalAlignment="Center" 
+                   HorizontalAlignment="Center" 
+                   Margin="0,0,0,40"
+                   Foreground="{DynamicResource Window.Foreground}"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,10">
+            <Button Content="Yes" Width="80" Margin="10,0" Click="Yes_Click" Style="{StaticResource PrimaryButtonStyle}"/>
+            <Button Content="No" Width="80" Margin="10,0" Click="No_Click" Style="{StaticResource SecondaryButtonStyle}"/>
+        </StackPanel>
+    </Grid>
+</Window>

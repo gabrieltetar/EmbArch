@@ -1,0 +1,243 @@
+﻿<UserControl x:Class="Embarch.Features.Graph.Views.GraphView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Embarch.Features.Graph.ViewModels"
+             xmlns:canvastools="clr-namespace:Embarch.Features.Graph.Canvas.Elements"
+             xmlns:canvas="clr-namespace:Embarch.Features.Graph.Canvas"
+             xmlns:converters="clr-namespace:Embarch.Features.Graph.Converters"
+             x:Name="Root">
+    <UserControl.Resources>
+        <!-- Converters -->
+        <converters:ConnectionVisibilityConverter x:Key="ConnectionVisibilityConverter"/>
+        
+        <!-- Data Template for UmlClassElement -->
+        <!-- Layout constants are defined in UmlClassLayoutConstants.cs -->
+        <DataTemplate DataType="{x:Type canvastools:UmlClassElement}">
+            <Border Background="{DynamicResource UmlElement.Background}"
+                    Padding="12"
+                    CornerRadius="2"
+                    Width="{Binding Width}"
+                    Height="{Binding Height}"
+                    BorderBrush="{DynamicResource UmlElement.Border}"
+                    BorderThickness="1"
+                    canvas:CanvasDrag.IsDraggable="True">
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}"
+                               FontWeight="SemiBold"
+                               FontSize="{Binding TitleFontSize}"
+                               Foreground="{DynamicResource UmlElement.Title.Foreground}"
+                               Margin="0,0,0,8"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Stretch"
+                               TextWrapping="NoWrap"
+                               IsHitTestVisible="False"/>
+                    <ItemsControl ItemsSource="{Binding Functions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="Transparent"
+                                        Padding="2,1"
+                                        Cursor="Hand"
+                                        canvas:SelectOnClick.IsSelectable="True"
+                                        canvas:FunctionPositionTracker.IsEnabled="True"
+                                        CornerRadius="2"
+                                        HorizontalAlignment="Stretch">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="BorderBrush" Value="Transparent"/>
+                                            <Setter Property="BorderThickness" Value="1"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource Function.Selected.Background}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource Function.Selected.Border}"/>
+                                                </DataTrigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource Function.MouseOver.Background}"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding DisplayName}"
+                                              FontSize="{Binding FontSize}"
+                                              Foreground="{DynamicResource UmlElement.Foreground}"
+                                              TextWrapping="NoWrap"
+                                              Margin="0,3"/>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <!-- Data Template for ConnectionBeam (Wide Background Band) -->
+        <DataTemplate DataType="{x:Type canvastools:ConnectionBeam}">
+            <canvastools:BeamShape X1="{Binding X1}" 
+                                   Y1="{Binding Y1}"
+                                   X2="{Binding X2}" 
+                                   Y2="{Binding Y2}"
+                                   BeamWidth="{Binding BeamWidth}"
+                                   Fill="{Binding BeamColor}"
+                                   Opacity="{Binding BeamOpacity}"
+                                   Stroke="Transparent"
+                                   StrokeThickness="0"
+                                   IsHitTestVisible="False"/>
+        </DataTemplate>
+
+        <!-- Data Template for ConnectorElement (Arrow) - Used for function call highlighting -->
+        <DataTemplate DataType="{x:Type canvastools:ConnectorElement}">
+            <canvastools:ArrowLine X1="{Binding X1}" 
+                                   Y1="{Binding Y1}"
+                                   X2="{Binding X2}" 
+                                   Y2="{Binding Y2}"
+                                   Stroke="{DynamicResource Connection.Arrow}"
+                                   StrokeThickness="{Binding StrokeThickness}"
+                                   Fill="{DynamicResource Connection.Arrow}"
+                                   ArrowLength="12"
+                                   ArrowAngle="25"/>
+        </DataTemplate>
+
+        <!-- Data Template for FunctionConnector (Function-to-Function Arrow) -->
+        <DataTemplate DataType="{x:Type canvastools:FunctionConnector}">
+            <canvastools:OrthogonalArrow SourceX="{Binding SourceX}" 
+                                         SourceY="{Binding SourceY}"
+                                         TargetX="{Binding TargetX}" 
+                                         TargetY="{Binding TargetY}"
+                                         SourceRightEdge="{Binding SourceRightEdge}"
+                                         TargetLeftEdge="{Binding TargetLeftEdge}"
+                                         Stroke="{DynamicResource Connection.Arrow}"
+                                         StrokeThickness="{Binding StrokeThickness}"
+                                         Fill="{DynamicResource Connection.Arrow}"
+                                         ArrowLength="12"
+                                         ArrowAngle="25"
+                                         Margin="15"/>
+        </DataTemplate>
+    </UserControl.Resources>
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Top Bar -->
+        <Border Grid.Row="0" 
+                Background="{DynamicResource Toolbar.Background}" 
+                BorderBrush="{DynamicResource Toolbar.Border}" 
+                BorderThickness="0,0,0,1"
+                Padding="4,4">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                <!-- Add Graph Button -->
+                <Button Command="{Binding AddGraphCommand}"
+                        Style="{StaticResource ToolbarButtonStyle}"
+                        ToolTip="Add Graph">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" 
+                               Text="&#xE710;" 
+                               FontSize="16" 
+                               Foreground="{DynamicResource Icon.Add}"/>
+                </Button>
+                
+                <!-- Save Graph Button -->
+                <Button Command="{Binding SaveSelectedGraphCommand}"
+                        Style="{StaticResource ToolbarButtonStyle}"
+                        ToolTip="Save Graph">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" 
+                               Text="&#xE74E;" 
+                               FontSize="16" 
+                               Foreground="{DynamicResource Icon.Save}"/>
+                </Button>
+                
+                <!-- Delete Graph Button -->
+                <Button Command="{Binding RemoveSelectedGraphCommand}"
+                        Style="{StaticResource ToolbarButtonStyle}"
+                        ToolTip="Delete Graph">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" 
+                               Text="&#xE74D;" 
+                               FontSize="16" 
+                               Foreground="{DynamicResource Icon.Delete}"/>
+                </Button>
+
+                <!-- Separator -->
+                <Separator Style="{StaticResource VerticalSeparatorStyle}"/>
+
+                <!-- Show Connection Beams Toggle -->
+                <ToggleButton IsChecked="{Binding ShowConnectionBeams}"
+                              Style="{StaticResource ToolbarToggleButtonStyle}"
+                              ToolTip="Show Connection Beams">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" 
+                               Text="&#xE71B;" 
+                               FontSize="16" 
+                               Foreground="{DynamicResource Icon.Beam}"/>
+                </ToggleButton>
+
+                <!-- Show Connection Arrows Toggle -->
+                <ToggleButton IsChecked="{Binding ShowConnectionArrows}"
+                              Style="{StaticResource ToolbarToggleButtonStyle}"
+                              ToolTip="Show Connection Arrows">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" 
+                               Text="&#xE76C;" 
+                               FontSize="16" 
+                               Foreground="{DynamicResource Icon.Arrow}"/>
+                </ToggleButton>
+            </StackPanel>
+        </Border>
+        
+        <!-- Graph Canvas - Now fills the entire viewport, no fixed size -->
+        <ItemsControl Grid.Row="1" 
+                      ItemsSource="{Binding CurrentElements}"
+                      Background="{DynamicResource Canvas.Background}"
+                      ClipToBounds="True"
+                      canvas:CanvasPan.IsEnabled="True"
+                      canvas:CanvasZoom.IsEnabled="True"
+                      canvas:CanvasZoom.MinZoom="0.1"
+                      canvas:CanvasZoom.MaxZoom="5.0"
+                      canvas:CanvasZoom.ZoomSpeed="0.1">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <!-- Canvas now stretches to fill available space -->
+                    <Canvas Background="Transparent" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+
+            <ItemsControl.ItemContainerStyle>
+                <!-- ContentPresenter is the container for ItemsControl; set Canvas attached props from item -->
+                <Style TargetType="ContentPresenter">
+                    <Setter Property="Canvas.Left" Value="{Binding X}" />
+                    <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                    <Setter Property="Panel.ZIndex" Value="{Binding Z}" />
+                    <Setter Property="Visibility">
+                        <Setter.Value>
+                            <MultiBinding Converter="{StaticResource ConnectionVisibilityConverter}">
+                                <Binding Path="."/>
+                                <Binding Path="DataContext.ShowConnectionBeams" ElementName="Root"/>
+                                <Binding Path="DataContext.ShowConnectionArrows" ElementName="Root"/>
+                            </MultiBinding>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ItemsControl.ItemContainerStyle>
+        </ItemsControl>
+
+        <!-- Bottom Tab Bar (VS-style) -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource Tab.Static.Background}"
+                BorderBrush="{DynamicResource Tab.Static.Border}"
+                BorderThickness="0,1,0,0">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" 
+                         VerticalScrollBarVisibility="Disabled">
+                <ListBox ItemsSource="{Binding Graphs}"
+                        SelectedItem="{Binding SelectedGraph}"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        ItemContainerStyle="{StaticResource TabItemStyle}">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                </ListBox>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>
